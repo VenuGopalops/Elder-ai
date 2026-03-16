@@ -1,0 +1,1555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ElderCare AI - Health Monitoring System</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f0f4f8;
+      color: #333;
+    }
+
+    /* ===== LOGIN PAGE ===== */
+    #login-page {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .login-left {
+      background-color: #2563eb;
+      color: white;
+      width: 45%;
+      padding: 60px 50px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .login-left h1 {
+      font-size: 28px;
+      margin-bottom: 15px;
+    }
+
+    .login-left p {
+      font-size: 14px;
+      line-height: 1.7;
+      margin-bottom: 30px;
+      opacity: 0.85;
+    }
+
+    .login-left ul {
+      list-style: none;
+      font-size: 14px;
+    }
+
+    .login-left ul li {
+      margin-bottom: 10px;
+      opacity: 0.9;
+    }
+
+    .login-left ul li::before {
+      content: "✓ ";
+      font-weight: bold;
+    }
+
+    .login-right {
+      flex: 1;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .login-box h2 {
+      font-size: 22px;
+      margin-bottom: 8px;
+      color: #1e293b;
+    }
+
+    .login-box p {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    .hint-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: #2563eb;
+      margin-bottom: 18px;
+      font-family: 'Courier New', monospace;
+      line-height: 1.8;
+    }
+
+    .login-box label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      color: #444;
+      margin-bottom: 5px;
+      margin-top: 12px;
+    }
+
+    .login-box input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    .login-box input:focus {
+      outline: none;
+      border-color: #2563eb;
+    }
+
+    .login-btn {
+      width: 100%;
+      padding: 11px;
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 18px;
+    }
+
+    .login-btn:hover {
+      background-color: #1d4ed8;
+    }
+
+    .login-error {
+      display: none;
+      color: red;
+      font-size: 12px;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    .login-note {
+      font-size: 11px;
+      color: #999;
+      text-align: center;
+      margin-top: 20px;
+      line-height: 1.6;
+    }
+
+    /* ===== DASHBOARD ===== */
+    #dashboard {
+      display: none;
+    }
+
+    /* top navbar */
+    .navbar {
+      background-color: #2563eb;
+      color: white;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .navbar h2 {
+      font-size: 17px;
+    }
+
+    .navbar span {
+      font-size: 12px;
+      opacity: 0.85;
+    }
+
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .live-tag {
+      background: #16a34a;
+      color: white;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+
+    #clock {
+      font-size: 12px;
+      font-family: 'Courier New', monospace;
+    }
+
+    .logout-btn {
+      background: white;
+      color: #2563eb;
+      border: none;
+      padding: 5px 12px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* page container */
+    .container {
+      padding: 18px 22px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* patient selector */
+    .patient-selector {
+      margin-bottom: 16px;
+    }
+
+    .patient-selector h3 {
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .patient-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pat-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 16px;
+      background: white;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+      color: #333;
+    }
+
+    .pat-btn:hover {
+      border-color: #2563eb;
+    }
+
+    .pat-btn.selected {
+      border-color: #2563eb;
+      background-color: #eff6ff;
+      color: #2563eb;
+    }
+
+    .pat-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: bold;
+      color: white;
+    }
+
+    /* patient info card */
+    .patient-info-card {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .patient-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: bold;
+      color: white;
+    }
+
+    .patient-info-card h3 {
+      font-size: 16px;
+      color: #1e293b;
+    }
+
+    .patient-info-card p {
+      font-size: 12px;
+      color: #666;
+      margin-top: 3px;
+    }
+
+    .info-tags {
+      margin-left: auto;
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .tag-blue  { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
+    .tag-green { background: #dcfce7; color: #16a34a; border: 1px solid #86efac; }
+    .tag-red   { background: #fee2e2; color: #dc2626; border: 1px solid #fca5a5; }
+    .tag-amber { background: #fef3c7; color: #d97706; border: 1px solid #fcd34d; }
+
+    /* alert banner */
+    .alert-banner {
+      padding: 11px 16px;
+      border-radius: 7px;
+      margin-bottom: 14px;
+      font-size: 13px;
+      font-weight: bold;
+      border-left: 5px solid;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .alert-banner.red    { background: #fee2e2; border-color: #dc2626; color: #dc2626; }
+    .alert-banner.yellow { background: #fef3c7; border-color: #d97706; color: #d97706; }
+    .alert-banner.green  { background: #dcfce7; border-color: #16a34a; color: #16a34a; }
+
+    .alert-banner .alert-sub {
+      font-weight: normal;
+      font-size: 12px;
+      display: block;
+      margin-top: 2px;
+      opacity: 0.85;
+    }
+
+    /* vitals section */
+    .section-title {
+      font-size: 13px;
+      font-weight: bold;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+      margin-top: 18px;
+    }
+
+    .vitals-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .vital-card {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+
+    .vital-card.danger { border-color: #fca5a5; background: #fff8f8; }
+    .vital-card.warning { border-color: #fcd34d; background: #fffdf4; }
+    .vital-card.normal { border-color: #86efac; background: #f7fff9; }
+
+    .vital-icon {
+      font-size: 22px;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .vital-name {
+      font-size: 11px;
+      color: #888;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .vital-value {
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .vital-unit {
+      font-size: 10px;
+      color: #aaa;
+      margin-top: 2px;
+    }
+
+    .vital-status {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 10px;
+      font-weight: bold;
+    }
+
+    .vital-status.danger  { background: #fee2e2; color: #dc2626; }
+    .vital-status.warning { background: #fef3c7; color: #d97706; }
+    .vital-status.normal  { background: #dcfce7; color: #16a34a; }
+
+    /* two column layout */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    /* white box */
+    .white-box {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    .white-box h4 {
+      font-size: 14px;
+      color: #333;
+      margin-bottom: 14px;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 8px;
+    }
+
+    /* risk score */
+    .risk-row {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .risk-circle {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      border: 8px solid #ddd;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .risk-number {
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .risk-label {
+      font-size: 10px;
+      color: #888;
+    }
+
+    .factor-list {
+      flex: 1;
+    }
+
+    .factor-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .factor-name {
+      font-size: 12px;
+      color: #555;
+      width: 100px;
+    }
+
+    .factor-bar-bg {
+      flex: 1;
+      height: 6px;
+      background: #f0f0f0;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .factor-bar {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 1s;
+    }
+
+    .factor-percent {
+      font-size: 11px;
+      font-weight: bold;
+      width: 30px;
+      text-align: right;
+    }
+
+    /* ai box */
+    .ai-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 7px;
+      padding: 12px 14px;
+    }
+
+    .ai-box-title {
+      font-size: 12px;
+      font-weight: bold;
+      color: #2563eb;
+      margin-bottom: 7px;
+    }
+
+    .ai-box-text {
+      font-size: 12px;
+      color: #444;
+      line-height: 1.65;
+    }
+
+    .ai-loading {
+      color: #888;
+      font-size: 12px;
+    }
+
+    .analyze-btn {
+      padding: 5px 12px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .analyze-btn:hover { background: #1d4ed8; }
+    .analyze-btn:disabled { background: #aaa; cursor: not-allowed; }
+
+    /* activity bars */
+    .act-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+    }
+
+    .act-time {
+      font-size: 10px;
+      color: #999;
+      width: 38px;
+      font-family: 'Courier New', monospace;
+    }
+
+    .act-icon {
+      font-size: 13px;
+      width: 18px;
+      text-align: center;
+    }
+
+    .act-bar-bg {
+      flex: 1;
+      height: 18px;
+      background: #f0f0f0;
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .act-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      padding-left: 7px;
+      font-size: 10px;
+      color: white;
+      font-weight: bold;
+      white-space: nowrap;
+      overflow: hidden;
+      transition: width 1s;
+    }
+
+    .inact-warning {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 12px;
+      color: #d97706;
+      margin-top: 10px;
+    }
+
+    /* charts grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .chart-box {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .chart-box-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .chart-box-top h4 {
+      font-size: 13px;
+      color: #333;
+    }
+
+    .chart-box-top p {
+      font-size: 10px;
+      color: #aaa;
+      margin-top: 2px;
+    }
+
+    .chart-live-val {
+      font-size: 20px;
+      font-weight: bold;
+      text-align: right;
+    }
+
+    .chart-live-unit {
+      font-size: 10px;
+      color: #aaa;
+      text-align: right;
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      height: 130px;
+    }
+
+    /* notifications */
+    .notif-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .notif-row:last-child { border-bottom: none; }
+
+    .notif-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    .notif-text { flex: 1; }
+    .notif-text strong { font-size: 12px; display: block; }
+    .notif-text span { font-size: 11px; color: #777; }
+    .notif-time { font-size: 10px; color: #aaa; font-family: 'Courier New', monospace; white-space: nowrap; }
+
+    /* footer */
+    .footer {
+      text-align: center;
+      padding: 14px;
+      font-size: 11px;
+      color: #aaa;
+      border-top: 1px solid #e2e8f0;
+      margin-top: 10px;
+    }
+
+    /* responsive */
+    @media (max-width: 750px) {
+      #login-page { flex-direction: column; }
+      .login-left { width: 100%; padding: 30px 22px; }
+      .vitals-grid { grid-template-columns: repeat(3, 1fr); }
+      .two-col { grid-template-columns: 1fr; }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 480px) {
+      .vitals-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========== LOGIN PAGE ========== -->
+  <div id="login-page">
+
+    <div class="login-left">
+      <h1>🏥 ElderCare AI</h1>
+      <p>A health monitoring system for elderly people living alone. Detects early warning signs before emergencies happen.</p>
+      <ul>
+        <li>Real-time vitals monitoring</li>
+        <li>AI-powered risk prediction</li>
+        <li>Inactivity and fall detection</li>
+        <li>Automated alerts to caregiver</li>
+      </ul>
+    </div>
+
+    <div class="login-right">
+      <div class="login-box">
+        <h2>Caregiver Login</h2>
+        <p>Please sign in to access the dashboard</p>
+
+        <div class="hint-box">
+          Email: caregiver@eldercare.ai<br>
+          Password: student@123
+        </div>
+
+        <label>Email Address</label>
+        <input type="email" id="l-email" value="caregiver@eldercare.ai" placeholder="Enter email">
+
+        <label>Password</label>
+        <input type="password" id="l-pass" value="student@123" placeholder="Enter password">
+
+        <button class="login-btn" onclick="doLogin()">Login</button>
+        <p class="login-error" id="login-error">Wrong email or password. Please try again.</p>
+
+        <p class="login-note">
+          Final Year Project<br>
+          Department of Computer Science<br>
+          Elderly Health Monitoring using AI
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- ========== DASHBOARD ========== -->
+  <div id="dashboard">
+
+    <!-- Navbar -->
+    <div class="navbar">
+      <div>
+        <h2>🏥 ElderCare AI — Health Monitoring</h2>
+        <span>Logged in as: Caregiver</span>
+      </div>
+      <div class="navbar-right">
+        <span class="live-tag">● LIVE</span>
+        <span id="clock"></span>
+        <button class="logout-btn" onclick="doLogout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="container">
+
+      <!-- Patient selector -->
+      <div class="patient-selector">
+        <h3>Select Patient</h3>
+        <div class="patient-buttons" id="patient-buttons"></div>
+      </div>
+
+      <!-- Patient info -->
+      <div class="patient-info-card" id="patient-info-card"></div>
+
+      <!-- Alert banner -->
+      <div id="alert-banner"></div>
+
+      <!-- Vitals -->
+      <div class="section-title">Real-Time Vitals</div>
+      <div class="vitals-grid" id="vitals-grid"></div>
+
+      <!-- Risk + Activity -->
+      <div class="two-col">
+
+        <div class="white-box">
+          <h4>🤖 Health Risk Assessment</h4>
+          <div class="risk-row">
+            <div class="risk-circle" id="risk-circle">
+              <span class="risk-number" id="risk-number">—</span>
+              <span class="risk-label">Risk %</span>
+            </div>
+            <div class="factor-list" id="factor-list"></div>
+          </div>
+          <div class="ai-box">
+            <div class="ai-box-title">AI Recommendation</div>
+            <div class="ai-box-text" id="ai-box-text">
+              <span class="ai-loading">Analyzing patient data...</span>
+            </div>
+            <button class="analyze-btn" id="analyze-btn" onclick="runAI()">Run Analysis</button>
+          </div>
+        </div>
+
+        <div class="white-box">
+          <h4>🚶 Activity Monitor — <span id="steps-today" style="font-weight:normal;font-size:12px;color:#888"></span></h4>
+          <div id="activity-rows"></div>
+          <div id="inactivity-warning"></div>
+        </div>
+
+      </div>
+
+      <!-- Charts -->
+      <div class="section-title">Vital Trends — Last 60 Minutes</div>
+      <div class="charts-grid">
+        <div class="chart-box">
+          <div class="chart-box-top">
+            <div><h4>❤️ Heart Rate</h4><p>Normal: 60–100 BPM</p></div>
+            <div><div class="chart-live-val" id="lv-hr">—</div><div class="chart-live-unit">BPM</div></div>
+          </div>
+          <div class="chart-canvas-wrap"><canvas id="chart-hr"></canvas></div>
+        </div>
+        <div class="chart-box">
+          <div class="chart-box-top">
+            <div><h4>🩸 Blood Pressure</h4><p>Normal: below 120/80</p></div>
+            <div><div class="chart-live-val" id="lv-bp">—</div><div class="chart-live-unit">mmHg</div></div>
+          </div>
+          <div class="chart-canvas-wrap"><canvas id="chart-bp"></canvas></div>
+        </div>
+        <div class="chart-box">
+          <div class="chart-box-top">
+            <div><h4>💧 SpO₂ Oxygen Level</h4><p>Normal: 95% and above</p></div>
+            <div><div class="chart-live-val" id="lv-sp">—</div><div class="chart-live-unit">%</div></div>
+          </div>
+          <div class="chart-canvas-wrap"><canvas id="chart-sp"></canvas></div>
+        </div>
+        <div class="chart-box">
+          <div class="chart-box-top">
+            <div><h4>🧠 Stress Level</h4><p>Elevated above 60</p></div>
+            <div><div class="chart-live-val" id="lv-st">—</div><div class="chart-live-unit">/100</div></div>
+          </div>
+          <div class="chart-canvas-wrap"><canvas id="chart-st"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Notifications -->
+      <div class="section-title">Alert Notifications — <span id="notif-count" style="font-weight:normal;text-transform:none"></span></div>
+      <div class="white-box" style="margin-bottom:20px">
+        <div id="notif-list"></div>
+      </div>
+
+    </div>
+
+    <div class="footer">
+      ElderCare AI &nbsp;|&nbsp; Final Year Project &nbsp;|&nbsp; Department of Computer Science &nbsp;|&nbsp; Elderly Health Monitoring using Artificial Intelligence
+    </div>
+
+  </div>
+
+
+  <script>
+    // =====================
+    //   PATIENT DATA
+    // =====================
+    var patients = [
+      {
+        id: "P001",
+        name: "Saraswathi Venkataraman",
+        age: 74,
+        gender: "Female",
+        blood: "B+",
+        location: "Srivilliputhur, TN",
+        initials: "SV",
+        color: "#2563eb",
+        condition: "Hypertension, Diabetes",
+        device: "SmartBand S4",
+        emergency: "Daughter: +91-94450-12345",
+        risk: "high",
+        vitals: { hr: 112, sys: 162, dia: 98, spo2: 92, stress: 78, steps: 310 },
+        inactive: true,
+        inactiveFor: "4 hours 10 minutes"
+      },
+      {
+        id: "P002",
+        name: "Ramaswamy Krishnaswamy",
+        age: 80,
+        gender: "Male",
+        blood: "O+",
+        location: "Madurai, TN",
+        initials: "RK",
+        color: "#d97706",
+        condition: "Arthritis, Cardiac History",
+        device: "HealthBand Pro",
+        emergency: "Son: +91-98400-67890",
+        risk: "medium",
+        vitals: { hr: 91, sys: 142, dia: 88, spo2: 95, stress: 58, steps: 1640 },
+        inactive: false,
+        inactiveFor: null
+      },
+      {
+        id: "P003",
+        name: "Divya Subramaniam",
+        age: 69,
+        gender: "Female",
+        blood: "A+",
+        location: "Tirunelveli, TN",
+        initials: "DS",
+        color: "#16a34a",
+        condition: "Osteoporosis, Mild Hypertension",
+        device: "WellTrack Band",
+        emergency: "Husband: +91-87540-22222",
+        risk: "low",
+        vitals: { hr: 70, sys: 118, dia: 76, spo2: 98, stress: 28, steps: 3420 },
+        inactive: false,
+        inactiveFor: null
+      }
+    ];
+
+    // current selected patient index
+    var currentPatient = 0;
+
+    // chart objects
+    var myCharts = {};
+
+    // chart history data
+    var chartHistory = {};
+
+    // timer variables
+    var updateTimer = null;
+    var clockTimer = null;
+
+    // time labels for charts
+    var timeLabels = [];
+    for (var i = 59; i >= 0; i--) {
+      if (i % 10 === 0) {
+        timeLabels.push(i + "m ago");
+      } else {
+        timeLabels.push("");
+      }
+    }
+
+
+    // =====================
+    //   LOGIN / LOGOUT
+    // =====================
+    function doLogin() {
+      var email = document.getElementById("l-email").value.trim();
+      var pass  = document.getElementById("l-pass").value;
+
+      if (email === "caregiver@eldercare.ai" && pass === "student@123") {
+        document.getElementById("login-page").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+        startDashboard();
+      } else {
+        document.getElementById("login-error").style.display = "block";
+        setTimeout(function() {
+          document.getElementById("login-error").style.display = "none";
+        }, 3000);
+      }
+    }
+
+    function doLogout() {
+      clearInterval(updateTimer);
+      clearInterval(clockTimer);
+      destroyCharts();
+      currentPatient = 0;
+      document.getElementById("dashboard").style.display = "none";
+      document.getElementById("login-page").style.display = "flex";
+    }
+
+    // enter key on login
+    document.addEventListener("keydown", function(e) {
+      if (e.key === "Enter") {
+        var lp = document.getElementById("login-page");
+        if (lp.style.display !== "none") doLogin();
+      }
+    });
+
+
+    // =====================
+    //   START DASHBOARD
+    // =====================
+    function startDashboard() {
+      updateClock();
+      clockTimer = setInterval(updateClock, 1000);
+      buildPatientButtons();
+      selectPatient(0);
+      updateTimer = setInterval(updateVitals, 3000);
+    }
+
+    function updateClock() {
+      var now = new Date();
+      document.getElementById("clock").textContent = now.toLocaleTimeString("en-IN", {
+        hour: "2-digit", minute: "2-digit", second: "2-digit"
+      });
+    }
+
+
+    // =====================
+    //   PATIENT BUTTONS
+    // =====================
+    function buildPatientButtons() {
+      var container = document.getElementById("patient-buttons");
+      container.innerHTML = "";
+
+      for (var i = 0; i < patients.length; i++) {
+        var p = patients[i];
+        var btn = document.createElement("button");
+        btn.className = "pat-btn" + (i === currentPatient ? " selected" : "");
+        btn.setAttribute("onclick", "selectPatient(" + i + ")");
+
+        var circle = '<div class="pat-circle" style="background:' + p.color + '">' + p.initials + '</div>';
+        var firstName = p.name.split(" ")[0];
+        btn.innerHTML = circle + firstName;
+        container.appendChild(btn);
+      }
+    }
+
+    function selectPatient(idx) {
+      currentPatient = idx;
+      buildPatientButtons();
+      buildChartHistory();
+      destroyCharts();
+      renderDashboard();
+      setTimeout(buildCharts, 60);
+      runAI();
+    }
+
+
+    // =====================
+    //   CHART HISTORY
+    // =====================
+    function buildChartHistory() {
+      var v = patients[currentPatient].vitals;
+      chartHistory = {
+        hr:   makeHistory(v.hr,   12),
+        sys:  makeHistory(v.sys,  10),
+        dia:  makeHistory(v.dia,  7),
+        spo2: makeHistory(v.spo2, 2),
+        str:  makeHistory(v.stress, 14)
+      };
+    }
+
+    function makeHistory(base, variance) {
+      var arr = [];
+      var val = base;
+      for (var i = 0; i < 60; i++) {
+        val = val + (Math.random() - 0.5) * variance;
+        if (val < base * 0.72) val = base * 0.72;
+        if (val > base * 1.28) val = base * 1.28;
+        arr.push(Math.round(val));
+      }
+      arr[59] = base;
+      return arr;
+    }
+
+
+    // =====================
+    //   RENDER DASHBOARD
+    // =====================
+    function renderDashboard() {
+      renderPatientInfo();
+      renderAlertBanner();
+      renderVitalsCards();
+      renderRiskPanel();
+      renderActivity();
+      renderNotifications();
+      updateLiveValues();
+    }
+
+    // patient info card
+    function renderPatientInfo() {
+      var p = patients[currentPatient];
+      var s = getRiskScore(p);
+      var riskTagClass = s >= 60 ? "tag-red" : s >= 35 ? "tag-amber" : "tag-green";
+      var riskText = s >= 60 ? "High Risk" : s >= 35 ? "Medium Risk" : "Low Risk";
+
+      document.getElementById("patient-info-card").innerHTML =
+        '<div class="patient-avatar" style="background:' + p.color + '">' + p.initials + '</div>' +
+        '<div>' +
+          '<h3>' + p.name + '</h3>' +
+          '<p>' + p.gender + ' &nbsp;|&nbsp; Age ' + p.age + ' &nbsp;|&nbsp; Blood: ' + p.blood + ' &nbsp;|&nbsp; 📍 ' + p.location + '</p>' +
+          '<p>Device: ' + p.device + ' &nbsp;|&nbsp; Emergency: ' + p.emergency + '</p>' +
+        '</div>' +
+        '<div class="info-tags">' +
+          '<span class="tag tag-blue">' + p.condition.split(",")[0] + '</span>' +
+          '<span class="tag ' + riskTagClass + '">' + riskText + '</span>' +
+          '<span class="tag tag-green">● Online</span>' +
+        '</div>';
+    }
+
+    // alert banner
+    function renderAlertBanner() {
+      var p = patients[currentPatient];
+      var cls, icon, title, sub;
+
+      if (p.risk === "high") {
+        cls = "red";
+        icon = "🚨";
+        title = "Critical Alert — " + p.name.split(" ")[0];
+        sub = "Multiple abnormal vitals detected. Immediate caregiver attention needed.";
+      } else if (p.inactive) {
+        cls = "yellow";
+        icon = "⚠️";
+        title = "Inactivity Alert — " + p.name.split(" ")[0];
+        sub = "No movement detected for " + p.inactiveFor + ". Possible fall.";
+      } else if (p.risk === "medium") {
+        cls = "yellow";
+        icon = "⚠️";
+        title = "Elevated Vitals — " + p.name.split(" ")[0];
+        sub = "Some vitals are above normal. Monitor closely.";
+      } else {
+        cls = "green";
+        icon = "✅";
+        title = "All Clear — " + p.name.split(" ")[0];
+        sub = "All vitals are in the normal range. Patient is stable.";
+      }
+
+      var now = new Date();
+      var time = now.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+
+      document.getElementById("alert-banner").innerHTML =
+        '<div class="alert-banner ' + cls + '">' +
+          '<span style="font-size:20px">' + icon + '</span>' +
+          '<div style="flex:1">' +
+            title +
+            '<span class="alert-sub">' + sub + '</span>' +
+          '</div>' +
+          '<span style="font-size:11px;opacity:.7">' + time + '</span>' +
+        '</div>';
+    }
+
+    // vitals cards
+    function renderVitalsCards() {
+      var p = patients[currentPatient];
+      var v = p.vitals;
+
+      var bpStatus = getStatus("sys", v.sys) === "normal" && getStatus("dia", v.dia) === "normal"
+        ? "normal"
+        : getStatus("sys", v.sys) === "danger" || getStatus("dia", v.dia) === "danger"
+          ? "danger" : "warning";
+
+      var cards = [
+        { icon: "❤️", name: "Heart Rate",     value: v.hr,               unit: "BPM",   status: getStatus("hr", v.hr) },
+        { icon: "🩸", name: "Blood Pressure",  value: v.sys + "/" + v.dia, unit: "mmHg",  status: bpStatus },
+        { icon: "💧", name: "SpO₂ Oxygen",     value: v.spo2,             unit: "%",     status: getStatus("spo2", v.spo2) },
+        { icon: "🧠", name: "Stress Level",    value: v.stress,           unit: "/ 100", status: getStatus("str", v.stress) },
+        { icon: "🚶", name: "Steps Today",     value: v.steps.toLocaleString(), unit: "steps", status: v.steps < 500 ? "warning" : "normal" }
+      ];
+
+      var html = "";
+      for (var i = 0; i < cards.length; i++) {
+        var c = cards[i];
+        var statusText = c.status === "danger" ? "Critical" : c.status === "warning" ? "Warning" : "Normal";
+        var valColor = c.status === "danger" ? "#dc2626" : c.status === "warning" ? "#d97706" : "#16a34a";
+
+        html +=
+          '<div class="vital-card ' + c.status + '">' +
+            '<span class="vital-icon">' + c.icon + '</span>' +
+            '<div class="vital-name">' + c.name + '</div>' +
+            '<div class="vital-value" style="color:' + valColor + '">' + c.value + '</div>' +
+            '<div class="vital-unit">' + c.unit + '</div>' +
+            '<span class="vital-status ' + c.status + '">' + statusText + '</span>' +
+          '</div>';
+      }
+      document.getElementById("vitals-grid").innerHTML = html;
+    }
+
+    // risk panel
+    function renderRiskPanel() {
+      var p = patients[currentPatient];
+      var s = getRiskScore(p);
+      var color = s >= 60 ? "#dc2626" : s >= 35 ? "#d97706" : "#16a34a";
+      var label = s >= 60 ? "HIGH RISK" : s >= 35 ? "MEDIUM RISK" : "LOW RISK";
+
+      // update circle
+      var circle = document.getElementById("risk-circle");
+      circle.style.borderColor = color;
+
+      var num = document.getElementById("risk-number");
+      num.textContent = s + "%";
+      num.style.color = color;
+
+      // factors
+      var v = p.vitals;
+      var factors = [
+        { name: "Heart Rate",    pct: Math.min(100, Math.round(Math.max(0, Math.abs(v.hr - 78) * 2.2))),    color: "#dc2626" },
+        { name: "Blood Pressure",pct: Math.min(100, Math.round(Math.max(0, (v.sys - 100) * 1.1))),          color: "#d97706" },
+        { name: "SpO₂ Level",    pct: Math.min(100, Math.round(Math.max(0, (98 - v.spo2) * 9))),            color: "#2563eb" },
+        { name: "Stress",        pct: Math.min(100, v.stress),                                              color: "#7c3aed" },
+        { name: "Activity",      pct: Math.min(100, Math.max(0, p.inactive ? 80 : 100 - Math.round(v.steps / 50))), color: "#0891b2" }
+      ];
+
+      var html = "";
+      for (var i = 0; i < factors.length; i++) {
+        var f = factors[i];
+        html +=
+          '<div class="factor-item">' +
+            '<span class="factor-name">' + f.name + '</span>' +
+            '<div class="factor-bar-bg">' +
+              '<div class="factor-bar" style="width:' + f.pct + '%;background:' + f.color + '"></div>' +
+            '</div>' +
+            '<span class="factor-percent" style="color:' + f.color + '">' + f.pct + '%</span>' +
+          '</div>';
+      }
+      document.getElementById("factor-list").innerHTML = html;
+    }
+
+    // activity
+    function renderActivity() {
+      var p = patients[currentPatient];
+      var v = p.vitals;
+
+      var rows = [
+        { time: "06:00", pct: 75,  label: "Morning walk",      icon: "🌅" },
+        { time: "08:00", pct: 50,  label: "Breakfast prep",    icon: "🍳" },
+        { time: "10:00", pct: 32,  label: "Light activity",    icon: "🪑" },
+        { time: "12:00", pct: 10,  label: "Resting",           icon: "😴" },
+        { time: "14:00", pct: p.inactive ? 0 : 52, label: p.inactive ? "No movement" : "Light walk", icon: p.inactive ? "⚠️" : "🚶" },
+        { time: "Now",   pct: Math.min(100, Math.round(v.steps / 50)), label: v.steps.toLocaleString() + " steps total", icon: "📍" }
+      ];
+
+      document.getElementById("steps-today").textContent = v.steps.toLocaleString() + " steps today";
+
+      var html = "";
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var barColor = r.pct === 0 ? "rgba(220,38,38,0.4)" : r.pct > 60 ? "#16a34a" : r.pct > 30 ? "#d97706" : "#2563eb";
+        var labelText = r.pct > 18 ? r.label : "";
+        html +=
+          '<div class="act-row">' +
+            '<span class="act-time">' + r.time + '</span>' +
+            '<span class="act-icon">' + r.icon + '</span>' +
+            '<div class="act-bar-bg">' +
+              '<div class="act-bar-fill" style="width:' + Math.max(r.pct, 2) + '%;background:' + barColor + '">' + labelText + '</div>' +
+            '</div>' +
+          '</div>';
+      }
+      document.getElementById("activity-rows").innerHTML = html;
+
+      if (p.inactive) {
+        document.getElementById("inactivity-warning").innerHTML =
+          '<div class="inact-warning">⚠️ No movement detected for <strong>' + p.inactiveFor + '</strong>. Possible fall or emergency. Please do a wellness check immediately.</div>';
+      } else {
+        document.getElementById("inactivity-warning").innerHTML = "";
+      }
+    }
+
+    // notifications
+    function renderNotifications() {
+      var p = patients[currentPatient];
+      var v = p.vitals;
+      var s = getRiskScore(p);
+
+      var now = new Date();
+
+      function minsAgo(m) {
+        return new Date(now - m * 60000).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+      }
+
+      var items = [
+        {
+          title: "Heart rate: " + v.hr + " BPM",
+          sub: v.hr > 100 ? "Above normal — monitor closely" : "Within normal range",
+          time: minsAgo(1),
+          color: v.hr > 100 ? "#dc2626" : "#16a34a"
+        },
+        {
+          title: "Blood pressure: " + v.sys + "/" + v.dia + " mmHg",
+          sub: v.sys > 140 ? "Hypertension detected" : "Acceptable range",
+          time: minsAgo(4),
+          color: v.sys > 140 ? "#d97706" : "#16a34a"
+        },
+        {
+          title: "SpO₂: " + v.spo2 + "%",
+          sub: v.spo2 < 95 ? "Below safe threshold — take action" : "Oxygen levels are healthy",
+          time: minsAgo(8),
+          color: v.spo2 < 95 ? "#dc2626" : "#16a34a"
+        },
+        {
+          title: p.inactive ? "Inactivity detected: " + p.inactiveFor : "Activity: " + v.steps.toLocaleString() + " steps",
+          sub: p.inactive ? "Fall risk is elevated" : "Patient has been active today",
+          time: minsAgo(14),
+          color: p.inactive ? "#dc2626" : "#0891b2"
+        },
+        {
+          title: "AI Risk Score: " + s + "% — " + (s >= 60 ? "HIGH RISK" : s >= 35 ? "MEDIUM RISK" : "LOW RISK"),
+          sub: "Automated AI assessment completed",
+          time: minsAgo(18),
+          color: s >= 60 ? "#dc2626" : s >= 35 ? "#d97706" : "#16a34a"
+        }
+      ];
+
+      var alertCount = 0;
+      var html = "";
+      for (var i = 0; i < items.length; i++) {
+        var item = items[i];
+        if (item.color === "#dc2626" || item.color === "#d97706") alertCount++;
+        html +=
+          '<div class="notif-row">' +
+            '<div class="notif-dot" style="background:' + item.color + '"></div>' +
+            '<div class="notif-text">' +
+              '<strong>' + item.title + '</strong>' +
+              '<span>' + item.sub + '</span>' +
+            '</div>' +
+            '<span class="notif-time">' + item.time + '</span>' +
+          '</div>';
+      }
+
+      document.getElementById("notif-count").textContent = alertCount + " alert" + (alertCount !== 1 ? "s" : "") + " today";
+      document.getElementById("notif-list").innerHTML = html;
+    }
+
+
+    // =====================
+    //   AI ANALYSIS
+    // =====================
+    async function runAI() {
+      var p = patients[currentPatient];
+      var v = p.vitals;
+      var s = getRiskScore(p);
+
+      var btn = document.getElementById("analyze-btn");
+      var box = document.getElementById("ai-box-text");
+
+      btn.disabled = true;
+      btn.textContent = "Analyzing...";
+      box.innerHTML = '<span class="ai-loading">Connecting to AI engine...</span>';
+
+      var prompt =
+        "You are a medical AI assistant. Analyze this elderly patient's vitals and give a 2-sentence recommendation for the caregiver. Be specific and practical.\n" +
+        "Patient: " + p.name + ", Age " + p.age + ", " + p.gender + "\n" +
+        "Condition: " + p.condition + "\n" +
+        "Heart Rate: " + v.hr + " BPM | BP: " + v.sys + "/" + v.dia + " mmHg | SpO2: " + v.spo2 + "% | Stress: " + v.stress + "/100 | Steps: " + v.steps + "\n" +
+        "Inactive: " + (p.inactive ? "Yes — " + p.inactiveFor : "No") + " | Risk Score: " + s + "%";
+
+      try {
+        var response = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: "claude-sonnet-4-6",
+            max_tokens: 1000,
+            messages: [{ role: "user", content: prompt }]
+          })
+        });
+        var data = await response.json();
+        var text = data.content && data.content[0] && data.content[0].text ? data.content[0].text : "";
+        if (text) {
+          box.innerHTML = text;
+        } else {
+          throw new Error("empty");
+        }
+      } catch (err) {
+        // fallback recommendation
+        var recs = [];
+        if (v.hr > 100) recs.push("Heart rate is " + v.hr + " BPM which is elevated — check if medications were taken on time and consider scheduling a cardiac checkup.");
+        if (v.sys > 140) recs.push("Blood pressure of " + v.sys + "/" + v.dia + " mmHg is high — consult the doctor about adjusting hypertension medication.");
+        if (v.spo2 < 95) recs.push("Oxygen level is only " + v.spo2 + "% which is below safe range — consider giving supplemental oxygen and call a doctor immediately.");
+        if (v.stress > 65) recs.push("Stress level is high at " + v.stress + "/100 — please call the patient and suggest relaxation exercises.");
+        if (p.inactive) recs.push("No movement has been detected for " + p.inactiveFor + " — do an emergency wellness check to rule out a fall.");
+
+        if (recs.length === 0) {
+          box.innerHTML = p.name.split(" ")[0] + "'s vitals are all within normal range. Continue routine monitoring and schedule next checkup as planned.";
+        } else {
+          box.innerHTML = recs.slice(0, 2).join(" ");
+        }
+      }
+
+      btn.disabled = false;
+      btn.textContent = "Run Analysis";
+    }
+
+
+    // =====================
+    //   CHARTS
+    // =====================
+    function destroyCharts() {
+      var keys = Object.keys(myCharts);
+      for (var i = 0; i < keys.length; i++) {
+        try { myCharts[keys[i]].destroy(); } catch (e) {}
+      }
+      myCharts = {};
+    }
+
+    function buildCharts() {
+      myCharts.hr  = makeChart("chart-hr",  "BPM",      chartHistory.hr,   "#dc2626", 100, 40,  145);
+      myCharts.bp  = makeChart("chart-bp",  "Systolic", chartHistory.sys,  "#d97706", 140, 85,  200);
+      myCharts.sp  = makeChart("chart-sp",  "SpO₂%",    chartHistory.spo2, "#2563eb",  95, 82,  100);
+      myCharts.st  = makeChart("chart-st",  "Stress",   chartHistory.str,  "#7c3aed",  70,  0,  100);
+      updateLiveValues();
+    }
+
+    function makeChart(canvasId, label, data, color, threshold, yMin, yMax) {
+      var ctx = document.getElementById(canvasId);
+      if (!ctx) return null;
+
+      var gc = ctx.getContext("2d");
+      var gradient = gc.createLinearGradient(0, 0, 0, 130);
+      gradient.addColorStop(0, color + "30");
+      gradient.addColorStop(1, color + "00");
+
+      var datasets = [
+        {
+          label: label,
+          data: data,
+          borderColor: color,
+          backgroundColor: gradient,
+          borderWidth: 2,
+          pointRadius: 0,
+          tension: 0.4,
+          fill: true
+        }
+      ];
+
+      if (threshold) {
+        datasets.push({
+          label: "Threshold",
+          data: new Array(data.length).fill(threshold),
+          borderColor: "rgba(220,38,38,0.4)",
+          borderWidth: 1,
+          borderDash: [5, 5],
+          pointRadius: 0,
+          fill: false
+        });
+      }
+
+      return new Chart(ctx, {
+        type: "line",
+        data: { labels: timeLabels, datasets: datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 300 },
+          plugins: {
+            legend: { display: false }
+          },
+          scales: {
+            x: { display: false },
+            y: {
+              min: yMin,
+              max: yMax,
+              grid: { color: "rgba(0,0,0,0.04)" },
+              ticks: { color: "#aaa", font: { size: 10 }, maxTicksLimit: 4 }
+            }
+          }
+        }
+      });
+    }
+
+    function updateLiveValues() {
+      var v = patients[currentPatient].vitals;
+
+      var hrStatus  = getStatus("hr",   v.hr);
+      var bpStatus  = getStatus("sys",  v.sys);
+      var spStatus  = getStatus("spo2", v.spo2);
+      var stStatus  = getStatus("str",  v.stress);
+
+      function statusColor(s) {
+        return s === "danger" ? "#dc2626" : s === "warning" ? "#d97706" : "#16a34a";
+      }
+
+      var hrEl = document.getElementById("lv-hr");
+      var bpEl = document.getElementById("lv-bp");
+      var spEl = document.getElementById("lv-sp");
+      var stEl = document.getElementById("lv-st");
+
+      if (hrEl) { hrEl.textContent = v.hr;                hrEl.style.color = statusColor(hrStatus); }
+      if (bpEl) { bpEl.textContent = v.sys + "/" + v.dia; bpEl.style.color = statusColor(bpStatus); }
+      if (spEl) { spEl.textContent = v.spo2;              spEl.style.color = statusColor(spStatus); }
+      if (stEl) { stEl.textContent = v.stress;            stEl.style.color = statusColor(stStatus); }
+    }
+
+
+    // =====================
+    //   LIVE UPDATE
+    // =====================
+    function updateVitals() {
+      var p = patients[currentPatient];
+      var v = p.vitals;
+
+      function clamp(val, lo, hi) {
+        return Math.max(lo, Math.min(hi, val));
+      }
+
+      v.hr     = clamp(Math.round(v.hr     + (Math.random() - 0.5) * 5), 42, 150);
+      v.sys    = clamp(Math.round(v.sys    + (Math.random() - 0.5) * 4), 90, 195);
+      v.dia    = clamp(Math.round(v.dia    + (Math.random() - 0.5) * 3), 55, 115);
+      v.spo2   = clamp(Math.round(v.spo2   + (Math.random() - 0.5) * 1), 82, 100);
+      v.stress = clamp(Math.round(v.stress + (Math.random() - 0.5) * 6),  5,  98);
+      v.steps  = Math.min(9999, v.steps + Math.floor(Math.random() * (p.inactive ? 1 : 20)));
+
+      // push new values to chart history
+      function pushToHistory(arr, val) {
+        arr.push(Math.round(val));
+        arr.shift();
+      }
+      pushToHistory(chartHistory.hr,   v.hr);
+      pushToHistory(chartHistory.sys,  v.sys);
+      pushToHistory(chartHistory.dia,  v.dia);
+      pushToHistory(chartHistory.spo2, v.spo2);
+      pushToHistory(chartHistory.str,  v.stress);
+
+      // update charts
+      var chartMap = {
+        hr: chartHistory.hr,
+        bp: chartHistory.sys,
+        sp: chartHistory.spo2,
+        st: chartHistory.str
+      };
+
+      var keys = Object.keys(myCharts);
+      for (var i = 0; i < keys.length; i++) {
+        var key = keys[i];
+        var chart = myCharts[key];
+        if (!chart) continue;
+        chart.data.datasets[0].data = chartMap[key].slice();
+        chart.update("none");
+      }
+
+      renderDashboard();
+    }
+
+
+    // =====================
+    //   HELPER FUNCTIONS
+    // =====================
+    function getStatus(key, val) {
+      if (key === "hr")   return val > 110 || val < 50 ? "danger"  : val > 100 || val < 58 ? "warning" : "normal";
+      if (key === "sys")  return val > 160              ? "danger"  : val > 140              ? "warning" : "normal";
+      if (key === "dia")  return val > 100              ? "danger"  : val > 90               ? "warning" : "normal";
+      if (key === "spo2") return val < 90               ? "danger"  : val < 95               ? "warning" : "normal";
+      if (key === "str")  return val > 80               ? "danger"  : val > 60               ? "warning" : "normal";
+      return "normal";
+    }
+
+    function getRiskScore(p) {
+      var s = 0;
+      var v = p.vitals;
+      if (v.hr   > 100) s += (v.hr   - 100) * 0.65;
+      if (v.hr   <  55) s += (55     - v.hr) * 0.9;
+      if (v.sys  > 140) s += (v.sys  - 140)  * 0.55;
+      if (v.dia  >  90) s += (v.dia  -  90)  * 0.45;
+      if (v.spo2 <  95) s += (95     - v.spo2) * 3.5;
+      if (v.stress > 60) s += (v.stress - 60) * 0.4;
+      if (p.inactive)   s += 22;
+      return Math.min(99, Math.round(s));
+    }
+
+  </script>
+
+</body>
+</html>
